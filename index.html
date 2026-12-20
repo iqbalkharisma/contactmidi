@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kontak Midi — Pengelola Kontak &amp; WhatsApp</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Kiri -->
+    <aside class="sidebar" aria-label="Navigasi Jabatan">
+      <div class="brand">
+        <img src="logo.png" alt="Logo Alfamidi" class="brand-logo" />
+        <div>
+          <div class="brand-title">Kontak Midi</div>
+          <div class="brand-sub">Direktori Kerja &amp; WA</div>
+        </div>
+      </div>
+
+      <div class="sidebar-label">Filter Jabatan</div>
+      <nav id="roleFilters" class="sidebar-nav" role="tablist" aria-label="Filter Jabatan"></nav>
+
+      <div class="sidebar-footer">
+        <button id="btnExportImport" class="btn btn-sidebar" type="button">Export / Import Data</button>
+      </div>
+    </aside>
+
+    <!-- Workspace Utama -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="search-wrap">
+          <input
+            id="searchInput"
+            class="search-input"
+            type="text"
+            placeholder="Cari nama, area, kode toko, nama toko, IP toko, atau nomor WA..."
+            autocomplete="off"
+          />
+        </div>
+        <button id="btnAddContact" class="btn btn-primary" type="button">+ Tambah Kontak</button>
+      </header>
+
+      <main class="main-content">
+        <div id="contactGrid" class="list-grid"></div>
+        <div id="emptyState" class="empty-state hidden">
+          <p>Tidak ada kontak yang cocok dengan pencarian atau filter Anda.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Kontak -->
+  <div id="contactModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Tambah Kontak</h2>
+        <button id="closeContactModal" class="btn-icon" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="contactForm" class="modal-body">
+        <input type="hidden" id="contactId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fieldName">Nama Lengkap <span class="req">*</span></label>
+            <input id="fieldName" type="text" required placeholder="Contoh: Budi Santoso" />
+          </div>
+          <div class="form-group">
+            <label for="fieldRole">Jabatan <span class="req">*</span></label>
+            <select id="fieldRole" required>
+              <option value="AM">AM</option>
+              <option value="AC">AC</option>
+              <option value="COS">COS</option>
+              <option value="ACOS">ACOS</option>
+              <option value="IT">IT</option>
+              <option value="Office">Office</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fieldArea">Area</label>
+            <input id="fieldArea" type="text" placeholder="Contoh: Bekasi Timur" />
+          </div>
+          <div class="form-group">
+            <label for="fieldStoreCode">Kode Toko</label>
+            <input id="fieldStoreCode" type="text" placeholder="Contoh: T012" />
+          </div>
+          <div class="form-group">
+            <label for="fieldStoreName">Nama Toko</label>
+            <input id="fieldStoreName" type="text" placeholder="Contoh: Toko Grand Galaxy" />
+          </div>
+          <div class="form-group">
+            <label for="fieldStoreIp">IP Toko</label>
+            <input id="fieldStoreIp" type="text" placeholder="Contoh: 10.12.45.101" />
+          </div>
+          <div class="form-group">
+            <label for="fieldPhone">Nomor WhatsApp <span class="req">*</span></label>
+            <input id="fieldPhone" type="tel" required placeholder="Contoh: 0812-3456-7890" />
+          </div>
+          <div class="form-group">
+            <label for="fieldMaps">Link Google Maps</label>
+            <input id="fieldMaps" type="url" placeholder="https://maps.google.com/..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fieldNotes">Catatan Singkat (Opsional)</label>
+          <input id="fieldNotes" type="text" placeholder="Contoh: PIC Shift Pagi / Libur hari Rabu" />
+        </div>
+        <div class="modal-footer">
+          <button id="btnDeleteContact" class="btn btn-danger hidden" type="button">Hapus</button>
+          <div class="modal-footer-right">
+            <button id="btnCancelContact" class="btn btn-outline" type="button">Batal</button>
+            <button class="btn btn-primary" type="submit">Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Export / Import -->
+  <div id="dataModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="dataModalTitle">Export / Import Data</h2>
+        <button id="closeDataModal" class="btn-icon" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text">Backup data kontak Anda secara berkala atau pindahkan ke perangkat lain.</p>
+        <div class="data-actions">
+          <button id="btnExportJson" class="btn btn-primary" type="button">Download Backup (.json)</button>
+          <button id="btnExportCsv" class="btn btn-outline" type="button">Download Excel / CSV (.csv)</button>
+          <hr class="divider" />
+          <label class="btn btn-outline file-label">
+            Import dari File (.json / .csv)
+            <input id="importFileInput" type="file" accept=".json,.csv,application/json,text/csv" hidden />
+          </label>
+          <hr class="divider" />
+          <button id="btnClearAll" class="btn btn-danger" type="button">Kosongkan Semua Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
